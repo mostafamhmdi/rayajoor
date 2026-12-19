@@ -1,0 +1,686 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .rj-seo-wrap {
+    direction: rtl;
+    text-align: right;
+    font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+    color: #0f172a;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 4px 48px;
+  }
+  .rj-seo-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .rj-seo-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .rj-seo-subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #64748b;
+  }
+  .rj-seo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 1.4;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .rj-seo-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .rj-seo-btn-primary:hover { background: #1d4ed8; color: #ffffff; }
+  .rj-seo-btn-secondary {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .rj-seo-btn-secondary:hover { background: #f8fafc; color: #0f172a; }
+  .rj-seo-btn-cyan {
+    background: #06b6d4;
+    color: #ffffff;
+  }
+  .rj-seo-btn-cyan:hover { background: #0891b2; color: #ffffff; }
+  .rj-seo-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    line-height: 1.6;
+  }
+  .rj-seo-pill-live {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+  .rj-seo-pill-mock {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #fed7aa;
+  }
+  .rj-seo-pill-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+  .rj-seo-alert {
+    border-radius: 12px;
+    border: 1px solid #fed7aa;
+    background: #fff7ed;
+    color: #9a3412;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 16px;
+  }
+  .rj-seo-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .rj-seo-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .rj-seo-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .rj-seo-muted {
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .rj-seo-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  .rj-seo-input,
+  .rj-seo-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.9;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .rj-seo-input:focus,
+  .rj-seo-textarea:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .rj-seo-textarea {
+    min-height: 150px;
+    resize: vertical;
+    white-space: pre-wrap;
+  }
+  .rj-seo-textarea-lg { min-height: 300px; }
+  .rj-seo-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .rj-seo-compare-value {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.9;
+    min-height: 42px;
+    word-break: break-word;
+  }
+  .rj-seo-compare-current {
+    background: #f8fafc;
+    color: #475569;
+  }
+  .rj-seo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+  }
+  .rj-seo-badge-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .rj-seo-badge-warn { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+  .rj-seo-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+  .rj-seo-check-row input[type="checkbox"] {
+    margin-top: 5px;
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    flex: 0 0 auto;
+  }
+  .rj-seo-check-body { flex: 1 1 auto; min-width: 0; }
+  .rj-seo-check-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rj-seo-warn-text {
+    font-size: 12px;
+    color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    line-height: 1.8;
+  }
+  .rj-seo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .rj-seo-notes {
+    margin: 0;
+    padding-right: 18px;
+    font-size: 13px;
+    line-height: 2;
+    color: #334155;
+  }
+  .rj-seo-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rj-seo-faq-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+  .rj-seo-faq-item .rj-seo-input { margin-bottom: 8px; background: #ffffff; }
+  .rj-seo-faq-item .rj-seo-textarea { min-height: 92px; background: #ffffff; }
+  .rj-seo-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 8px 0 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .rj-seo-radio-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .rj-seo-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 2;
+    max-height: 360px;
+    overflow: auto;
+    direction: rtl;
+    text-align: right;
+    margin: 0;
+  }
+  .rj-seo-kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 2px 6px;
+    direction: ltr;
+    display: inline-block;
+  }
+  .rj-seo-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .rj-seo-inline-form .rj-seo-field { flex: 1 1 280px; min-width: 0; }
+  @media (max-width: 860px) {
+    .rj-seo-grid-2, .rj-seo-faq-grid { grid-template-columns: 1fr; }
+    .rj-seo-title { font-size: 19px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rj-seo-wrap">
+  <div class="rj-seo-header">
+    <div>
+      <h1 class="rj-seo-title">دستیار سئوی هوشمند رایا جور</h1>
+      <p class="rj-seo-subtitle">
+        {{ content_type_label }}: <strong>{{ object_title }}</strong>
+        <span class="rj-seo-kbd">{{ opts.app_label }}.{{ opts.model_name }}</span>
+      </p>
+    </div>
+    <div class="rj-seo-actions" style="margin-top:0;">
+      <a class="rj-seo-btn rj-seo-btn-secondary" href="{{ change_url }}">بازگشت به صفحه ویرایش</a>
+      <a class="rj-seo-btn rj-seo-btn-secondary" href="{{ changelist_url }}">فهرست {{ opts.verbose_name_plural }}</a>
+    </div>
+  </div>
+
+  {% if config_is_live and result.source == "llm" %}
+    <div class="rj-seo-pill rj-seo-pill-live" style="margin-bottom:14px;">
+      <span class="rj-seo-pill-dot"></span>
+      <span>حالت زنده LLM فعال است</span>
+      <span>|</span>
+      <span>{{ result.provider_info }}</span>
+    </div>
+  {% elif config_is_live %}
+    <div class="rj-seo-pill rj-seo-pill-mock" style="margin-bottom:14px;">
+      <span class="rj-seo-pill-dot"></span>
+      <span>حالت آزمایشی (Mock) — فراخوانی مدل زنده ناموفق بود</span>
+      <span>|</span>
+      <span>{{ result.provider_info }}</span>
+    </div>
+  {% else %}
+    <div class="rj-seo-pill rj-seo-pill-mock" style="margin-bottom:14px;">
+      <span class="rj-seo-pill-dot"></span>
+      <span>{{ result.provider_info }}</span>
+      <span>|</span>
+      <span>مدل تنظیم‌شده: {{ config_model }} — آدرس: {{ config_host }}</span>
+    </div>
+  {% endif %}
+
+  {% if result.warning %}
+    <div class="rj-seo-alert">
+      <strong>توجه:</strong> {{ result.warning }}
+    </div>
+  {% endif %}
+
+  <!-- Focus keyword / regenerate -->
+  <div class="rj-seo-card">
+    <div class="rj-seo-card-head">
+      <h2 class="rj-seo-card-title">هدایت هوش مصنوعی</h2>
+      <span class="rj-seo-muted">پیشنهادها بر اساس عنوان، محتوای فعلی و زمینه محصول/محتوا تولید شده‌اند.</span>
+    </div>
+    <form method="post" action="" class="rj-seo-inline-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate">
+      <div class="rj-seo-field">
+        <label class="rj-seo-label" for="focus_keyword">کلمه کلیدی هدف (اختیاری)</label>
+        <input type="text" id="focus_keyword" name="focus_keyword" class="rj-seo-input"
+               value="{{ focus_keyword }}" placeholder="مثلاً: خرید مانیتور گیمینگ ۲۷ اینچ">
+        <div class="rj-seo-muted" style="margin-top:6px;">اگر خالی بماند، عنوان فعلی به‌عنوان محور اصلی در نظر گرفته می‌شود.</div>
+      </div>
+      <button type="submit" class="rj-seo-btn rj-seo-btn-cyan">تولید / بازتولید پیشنهادها</button>
+    </form>
+  </div>
+
+  <!-- SEO notes -->
+  {% if result.seo_notes %}
+  <div class="rj-seo-card">
+    <div class="rj-seo-card-head">
+      <h2 class="rj-seo-card-title">توصیه‌های سئوی قابل اجرا</h2>
+    </div>
+    <ul class="rj-seo-notes">
+      {% for note in result.seo_notes %}
+        <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="" id="seo-ai-apply-form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="apply">
+    <input type="hidden" name="next" value="{{ change_url }}">
+
+    <!-- Meta comparison -->
+    <div class="rj-seo-card">
+      <div class="rj-seo-card-head">
+        <h2 class="rj-seo-card-title">عنوان و توضیحات متا</h2>
+        <span class="rj-seo-muted">طول پیشنهادی: عنوان ۵۰ تا ۶۰ کاراکتر | توضیحات ۱۴۰ تا ۱۵۵ کاراکتر</span>
+      </div>
+
+      <div class="rj-seo-check-row">
+        <input type="checkbox" id="apply_meta_title" name="apply_meta_title" checked>
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_meta_title">
+            <span>عنوان متا (meta_title)</span>
+            <span class="rj-seo-badge" id="meta_title_counter">پیشنهاد: {{ result.meta_title|length }} / {{ max_meta_title }} کاراکتر</span>
+          </label>
+          <div class="rj-seo-grid-2">
+            <div>
+              <span class="rj-seo-label">مقدار فعلی</span>
+              <div class="rj-seo-compare-value rj-seo-compare-current">{{ current.meta_title|default:"—" }}</div>
+              <div class="rj-seo-muted" style="margin-top:5px;">{{ current.meta_title|length }} کاراکتر</div>
+            </div>
+            <div>
+              <label class="rj-seo-label" for="meta_title">پیشنهاد قابل ویرایش</label>
+              <input type="text" id="meta_title" name="meta_title" class="rj-seo-input" maxlength="{{ max_meta_title }}"
+                     value="{{ result.meta_title }}" data-counter="meta_title_counter" data-max="{{ max_meta_title }}" data-label="عنوان متا">
+              <div class="rj-seo-muted" style="margin-top:5px;">حداکثر مجاز دیتابیس: {{ max_meta_title }} کاراکتر</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rj-seo-check-row" style="margin-bottom:0;">
+        <input type="checkbox" id="apply_meta_description" name="apply_meta_description" checked>
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_meta_description">
+            <span>توضیحات متا (meta_description)</span>
+            <span class="rj-seo-badge" id="meta_description_counter">پیشنهاد: {{ result.meta_description|length }} / {{ max_meta_description }} کاراکتر</span>
+          </label>
+          <div class="rj-seo-grid-2">
+            <div>
+              <span class="rj-seo-label">مقدار فعلی</span>
+              <div class="rj-seo-compare-value rj-seo-compare-current">{{ current.meta_description|default:"—" }}</div>
+              <div class="rj-seo-muted" style="margin-top:5px;">{{ current.meta_description|length }} کاراکتر</div>
+            </div>
+            <div>
+              <label class="rj-seo-label" for="meta_description">پیشنهاد قابل ویرایش</label>
+              <textarea id="meta_description" name="meta_description" class="rj-seo-textarea" style="min-height:92px;"
+                        maxlength="{{ max_meta_description }}" data-counter="meta_description_counter" data-max="{{ max_meta_description }}" data-label="توضیحات متا">{{ result.meta_description }}</textarea>
+              <div class="rj-seo-muted" style="margin-top:5px;">حداکثر مجاز دیتابیس: {{ max_meta_description }} کاراکتر</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slug -->
+    <div class="rj-seo-card">
+      <div class="rj-seo-check-row" style="margin-bottom:0;">
+        <input type="checkbox" id="apply_slug" name="apply_slug">
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_slug">
+            <span>نامک / اسلاگ (slug)</span>
+            <span class="rj-seo-badge rj-seo-badge-warn">به‌صورت پیش‌فرض غیرفعال</span>
+          </label>
+          <div class="rj-seo-grid-2">
+            <div>
+              <span class="rj-seo-label">نامک فعلی</span>
+              <div class="rj-seo-compare-value rj-seo-compare-current" dir="ltr" style="text-align:left;">{{ current.slug|default:"—" }}</div>
+            </div>
+            <div>
+              <label class="rj-seo-label" for="slug">نامک پیشنهادی (فقط حروف کوچک انگلیسی، عدد و خط تیره)</label>
+              <input type="text" id="slug" name="slug" class="rj-seo-input" dir="ltr" style="text-align:left;"
+                     value="{{ result.suggested_slug }}" pattern="[a-z0-9-]*">
+              <div class="rj-seo-warn-text">
+                هشدار: تغییر نامک یک صفحه منتشرشده می‌تواند نشانی‌های ایندکس‌شده را بشکند و به رتبه سئو آسیب بزند. تنها در صورت نیاز واقعی و پس از تنظیم ریدایرکت ۳۰۱ این گزینه را فعال کنید. نامک تکراری به‌صورت خودکار اعمال نخواهد شد.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main markdown -->
+    <div class="rj-seo-card">
+      <div class="rj-seo-check-row" style="margin-bottom:0;">
+        <input type="checkbox" id="apply_primary_markdown" name="apply_primary_markdown" checked>
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_primary_markdown">
+            <span>{{ primary_label }}</span>
+            <span class="rj-seo-badge">فیلد: <span class="rj-seo-kbd">{{ primary_field }}</span></span>
+            <span class="rj-seo-badge" id="primary_counter">{{ result.improved_markdown|length }} کاراکتر</span>
+          </label>
+          <div class="rj-seo-grid-2">
+            <div>
+              <span class="rj-seo-label">متن فعلی</span>
+              <textarea class="rj-seo-textarea" readonly dir="auto">{{ current.primary_markdown|default:"—" }}</textarea>
+            </div>
+            <div>
+              <label class="rj-seo-label" for="primary_markdown">متن پیشنهادی قابل ویرایش (Markdown)</label>
+              <textarea id="primary_markdown" name="primary_markdown" class="rj-seo-textarea rj-seo-textarea-lg"
+                        data-counter="primary_counter" data-label="محتوای اصلی">{{ result.improved_markdown }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if secondary_field %}
+    <!-- Secondary markdown (Best-Of buying guide) -->
+    <div class="rj-seo-card">
+      <div class="rj-seo-check-row" style="margin-bottom:0;">
+        <input type="checkbox" id="apply_secondary_markdown" name="apply_secondary_markdown" checked>
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_secondary_markdown">
+            <span>{{ secondary_label }}</span>
+            <span class="rj-seo-badge">فیلد: <span class="rj-seo-kbd">{{ secondary_field }}</span></span>
+            <span class="rj-seo-badge" id="secondary_counter">{{ result.secondary_markdown|default:""|length }} کاراکتر</span>
+          </label>
+          <div class="rj-seo-grid-2">
+            <div>
+              <span class="rj-seo-label">متن فعلی</span>
+              <textarea class="rj-seo-textarea" readonly dir="auto">{{ current.secondary_markdown|default:"—" }}</textarea>
+            </div>
+            <div>
+              <label class="rj-seo-label" for="secondary_markdown">راهنمای خرید پیشنهادی قابل ویرایش (Markdown)</label>
+              <textarea id="secondary_markdown" name="secondary_markdown" class="rj-seo-textarea rj-seo-textarea-lg"
+                        data-counter="secondary_counter" data-label="محتوای تکمیلی">{{ result.secondary_markdown|default:"" }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- FAQ -->
+    <div class="rj-seo-card">
+      {% if has_faq %}
+      <div class="rj-seo-check-row" style="margin-bottom:0;">
+        <input type="checkbox" id="apply_faq_json" name="apply_faq_json" checked>
+        <div class="rj-seo-check-body">
+          <label class="rj-seo-check-title" for="apply_faq_json">
+            <span>پرسش‌های متداول (faq_json)</span>
+            <span class="rj-seo-badge">فیلد: <span class="rj-seo-kbd">faq_json</span></span>
+            <span class="rj-seo-badge">{{ result.faq_suggestions|length }} پرسش پیشنهادی</span>
+          </label>
+          <div class="rj-seo-radio-row">
+            <span>نحوه اعمال:</span>
+            <label><input type="radio" name="faq_mode" value="replace" checked> جایگزینی کامل پرسش‌های فعلی</label>
+            <label><input type="radio" name="faq_mode" value="merge"> ادغام با پرسش‌های فعلی (بدون تکرار سؤال)</label>
+          </div>
+          {% if existing_faq %}
+            <div class="rj-seo-muted" style="margin-bottom:10px;">در حال حاضر {{ existing_faq|length }} پرسش در این صفحه ثبت شده است.</div>
+          {% endif %}
+          <input type="hidden" name="faq_count" value="{{ result.faq_suggestions|length }}">
+          <div class="rj-seo-faq-grid">
+            {% for faq in result.faq_suggestions %}
+            <div class="rj-seo-faq-item">
+              <label class="rj-seo-label" for="faq_question_{{ forloop.counter0 }}">سؤال {{ forloop.counter }}</label>
+              <input type="text" id="faq_question_{{ forloop.counter0 }}" name="faq_question_{{ forloop.counter0 }}"
+                     class="rj-seo-input" value="{{ faq.question }}">
+              <label class="rj-seo-label" for="faq_answer_{{ forloop.counter0 }}">پاسخ {{ forloop.counter }}</label>
+              <textarea id="faq_answer_{{ forloop.counter0 }}" name="faq_answer_{{ forloop.counter0 }}"
+                        class="rj-seo-textarea">{{ faq.answer }}</textarea>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+        <div class="rj-seo-card-head">
+          <h2 class="rj-seo-card-title">پرسش‌های متداول پیشنهادی خریداران (فقط مرجع و قابل کپی)</h2>
+          <span class="rj-seo-badge rj-seo-badge-warn">مدل محصول فیلد faq_json ندارد</span>
+        </div>
+        <div class="rj-seo-muted" style="margin-bottom:12px;">
+          این پرسش‌ها برای استفاده در توضیحات محصول، بخش پرسش‌های متداول صفحه یا محتوای پشتیبانی پیشنهاد شده‌اند و به‌صورت خودکار ذخیره نمی‌شوند.
+        </div>
+        <div class="rj-seo-faq-grid">
+          {% for faq in result.faq_suggestions %}
+          <div class="rj-seo-faq-item">
+            <div class="rj-seo-label">سؤال {{ forloop.counter }}</div>
+            <textarea class="rj-seo-textarea" readonly style="min-height:64px; margin-bottom:8px;" dir="auto">{{ faq.question }}</textarea>
+            <div class="rj-seo-label">پاسخ پیشنهادی</div>
+            <textarea class="rj-seo-textarea" readonly style="min-height:110px;" dir="auto">{{ faq.answer }}</textarea>
+            <div class="rj-seo-actions">
+              <button type="button" class="rj-seo-btn rj-seo-btn-secondary rj-seo-copy-btn"
+                      data-copy="سؤال: {{ faq.question|force_escape }}\nپاسخ: {{ faq.answer|force_escape }}">کپی سؤال و پاسخ</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="rj-seo-card" style="background:#f8fafc;">
+      <div class="rj-seo-actions" style="margin-top:0; justify-content:space-between;">
+        <div class="rj-seo-actions" style="margin-top:0;">
+          <button type="submit" class="rj-seo-btn rj-seo-btn-primary" id="seo-ai-apply-btn">اعمال موارد انتخاب‌شده</button>
+          <a class="rj-seo-btn rj-seo-btn-secondary" href="{{ change_url }}">انصراف و بازگشت</a>
+        </div>
+        <span class="rj-seo-muted">فقط فیلدهای تیک‌خورده ذخیره می‌شوند؛ پیش از اعمال می‌توانید متن‌ها را ویرایش کنید.</span>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    function updateCounter(field) {
+      var targetId = field.getAttribute("data-counter");
+      if (!targetId) return;
+      var badge = document.getElementById(targetId);
+      if (!badge) return;
+      var max = parseInt(field.getAttribute("data-max") || "0", 10);
+      var label = field.getAttribute("data-label") || "طول";
+      var length = field.value.length;
+      if (max > 0) {
+        badge.textContent = label + ": " + length + " / " + max + " کاراکتر";
+        badge.classList.remove("rj-seo-badge-ok", "rj-seo-badge-warn");
+        if (length === 0) {
+          badge.classList.add("rj-seo-badge-warn");
+        } else if (length > max) {
+          badge.classList.add("rj-seo-badge-warn");
+        } else if (length >= 50 && length <= 60 && targetId === "meta_title_counter") {
+          badge.classList.add("rj-seo-badge-ok");
+        } else if (length >= 140 && length <= 155 && targetId === "meta_description_counter") {
+          badge.classList.add("rj-seo-badge-ok");
+        } else {
+          badge.classList.add("rj-seo-badge-warn");
+        }
+      } else {
+        badge.textContent = label + ": " + length + " کاراکتر";
+      }
+    }
+
+    function bindCounters() {
+      var fields = document.querySelectorAll("[data-counter]");
+      fields.forEach(function (field) {
+        updateCounter(field);
+        field.addEventListener("input", function () { updateCounter(field); });
+      });
+    }
+
+    function bindCopyButtons() {
+      document.querySelectorAll(".rj-seo-copy-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var text = button.getAttribute("data-copy") || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = button.textContent;
+              button.textContent = "کپی شد ✓";
+              setTimeout(function () { button.textContent = old; }, 1500);
+            });
+          } else {
+            var area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(area);
+          }
+        });
+      });
+    }
+
+    function bindSubmitGuard() {
+      var form = document.getElementById("seo-ai-apply-form");
+      if (!form) return;
+      form.addEventListener("submit", function (event) {
+        var anyChecked = form.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+        if (!anyChecked) {
+          event.preventDefault();
+          window.alert("حداقل یک مورد را برای اعمال انتخاب کنید.");
+          return;
+        }
+        var button = document.getElementById("seo-ai-apply-btn");
+        if (button) {
+          button.disabled = true;
+          button.textContent = "در حال اعمال...";
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      bindCounters();
+      bindCopyButtons();
+      bindSubmitGuard();
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,8 +1,10 @@
 """Django settings for the Raya Joor backend (Phase 2)."""
 
+import json
 import os
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
 from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
@@ -42,8 +44,10 @@ INSTALLED_APPS = [
     "ninja",
     "apps.core",
     "apps.catalog",
+    "apps.advisor",
     "apps.editorial",
     "apps.commerce",
+    "apps.seo_ai",
 ]
 
 MIDDLEWARE = [
@@ -116,7 +120,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
+CORS_ALLOWED_ORIGINS = env_list(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+)
+if DEBUG:
+    for _dev_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        if _dev_origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(_dev_origin)
+CORS_ALLOW_HEADERS = [*default_headers, "x-cart-session"]
+CORS_EXPOSE_HEADERS = ["x-cart-session"]
 CSRF_TRUSTED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
 
 # Redis cache (django-redis)
@@ -148,10 +160,30 @@ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 MEILI_HOST = os.getenv("MEILI_HOST", "http://meilisearch:7700")
 MEILI_MASTER_KEY = os.getenv("MEILI_MASTER_KEY", "rayajoor_meili_dev_key_123456")
 
-# LLM (used in a later phase)
+# LLM SEO Assistant (OpenAI-compatible: AvalAI, MetisAI, OpenRouter, OpenAI, local vLLM)
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.avalai.ir/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
+try:
+    LLM_TIMEOUT_SECONDS = max(5, int(os.getenv("LLM_TIMEOUT_SECONDS", "45") or 45))
+except (TypeError, ValueError):
+    LLM_TIMEOUT_SECONDS = 45
+
+
+def _env_json_dict(name: str) -> dict[str, str]:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    return {str(key): str(value) for key, value in parsed.items()}
+
+
+LLM_EXTRA_HEADERS = _env_json_dict("LLM_EXTRA_HEADERS_JSON")
 
 # django-unfold admin
 UNFOLD = {

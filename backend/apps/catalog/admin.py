@@ -1,6 +1,8 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
+from apps.seo_ai.admin_mixins import SEOAIAssistantAdminMixin
+
 from .models import (
     Brand,
     Category,
@@ -144,7 +146,13 @@ class ProductSpecValueInline(TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(ModelAdmin):
+class ProductAdmin(SEOAIAssistantAdminMixin, ModelAdmin):
+    seo_ai_content_type = "product"
+    seo_ai_primary_field = "description_markdown"
+    seo_ai_secondary_field = None
+    seo_ai_has_faq = False
+    seo_ai_primary_label = "توضیحات محصول (Markdown)"
+
     list_display = (
         "title",
         "category",
@@ -213,6 +221,45 @@ class ProductAdmin(ModelAdmin):
         ),
         ("زمان‌بندی", {"fields": ("created_at", "updated_at")}),
     )
+
+    def get_seo_ai_extra_context(self, request, obj) -> str:
+        lines: list[str] = []
+        if obj.category_id and obj.category:
+            lines.append(f"دسته‌بندی: {obj.category.name}")
+        if obj.brand_id and obj.brand:
+            lines.append(f"برند: {obj.brand.name}")
+        if obj.english_title:
+            lines.append(f"عنوان انگلیسی: {obj.english_title}")
+        if obj.short_description:
+            lines.append(f"توضیح کوتاه: {obj.short_description}")
+        raw_tags = obj.usage_tags
+        if isinstance(raw_tags, (list, tuple)):
+            tags = [str(tag).strip() for tag in raw_tags if str(tag).strip()]
+            if tags:
+                lines.append("برچسب‌های کاربری: " + "، ".join(tags))
+        spec_values = (
+            obj.spec_values.select_related("attribute")
+            .filter(attribute__is_key_spec=True)
+            .order_by("attribute__display_order", "attribute_id", "id")[:8]
+        )
+        spec_lines: list[str] = []
+        for spec in spec_values:
+            if spec.value_bool is not None:
+                value = "دارد" if spec.value_bool else "ندارد"
+            elif spec.value_number is not None:
+                number = float(spec.value_number)
+                value = str(int(number)) if number.is_integer() else f"{number:g}"
+            else:
+                value = (spec.value_text or "").strip()
+            if not value:
+                continue
+            unit = (spec.attribute.unit or "").strip()
+            suffix = f" {unit}" if unit else ""
+            spec_lines.append(f"- {spec.attribute.name}: {value}{suffix}")
+        if spec_lines:
+            lines.append("مشخصات کلیدی محصول:")
+            lines.extend(spec_lines)
+        return "\n".join(lines)
 
 
 @admin.register(ProductVariant)

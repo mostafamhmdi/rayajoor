@@ -1,8 +1,9 @@
-"""Django Ninja API for Raya Joor (Phase 1: health endpoint only)."""
+"""Django Ninja API entrypoint for Raya Joor."""
 
 from __future__ import annotations
 
 import urllib.request
+from datetime import datetime
 from typing import Literal
 
 from django.conf import settings
@@ -10,6 +11,13 @@ from django.db import connection
 from django.http import HttpRequest
 from django_redis import get_redis_connection
 from ninja import NinjaAPI, Schema
+
+from apps.advisor.api import router as advisor_router
+from apps.catalog.api import router as catalog_router
+from apps.catalog.models import Category, Product
+from apps.commerce.api import router as commerce_router
+from apps.editorial.api import router as editorial_router
+from apps.editorial.models import BestOfLanding, BlogPost
 
 api = NinjaAPI(
     title="Raya Joor API",
@@ -28,6 +36,18 @@ class HealthResponse(Schema):
     status: Literal["ok", "degraded"]
     service: str
     checks: HealthChecks
+
+
+class SitemapEntrySchema(Schema):
+    slug: str
+    updated_at: datetime
+
+
+class SitemapDataSchema(Schema):
+    categories: list[SitemapEntrySchema]
+    products: list[SitemapEntrySchema]
+    best_of_landings: list[SitemapEntrySchema]
+    blog_posts: list[SitemapEntrySchema]
 
 
 def check_postgres() -> bool:
@@ -82,3 +102,41 @@ def health(request: HttpRequest) -> HealthResponse:
         service="rayajoor-backend",
         checks=checks,
     )
+
+
+@api.get(
+    "/sitemap-data",
+    response=SitemapDataSchema,
+    tags=["system"],
+    summary="Sitemap data",
+    description="Lightweight slug and updated_at lists for sitemap generation.",
+)
+def sitemap_data(request: HttpRequest) -> SitemapDataSchema:
+    return SitemapDataSchema(
+        categories=list(
+            Category.objects.filter(is_active=True)
+            .order_by("display_order", "name")
+            .values("slug", "updated_at")
+        ),
+        products=list(
+            Product.objects.filter(is_active=True)
+            .order_by("-updated_at")
+            .values("slug", "updated_at")
+        ),
+        best_of_landings=list(
+            BestOfLanding.objects.filter(is_published=True)
+            .order_by("-published_at", "-updated_at")
+            .values("slug", "updated_at")
+        ),
+        blog_posts=list(
+            BlogPost.objects.filter(is_published=True)
+            .order_by("-published_at", "-updated_at")
+            .values("slug", "updated_at")
+        ),
+    )
+
+
+api.add_router("/catalog", catalog_router)
+api.add_router("/advisor", advisor_router)
+api.add_router("/editorial", editorial_router)
+api.add_router("/commerce", commerce_router)

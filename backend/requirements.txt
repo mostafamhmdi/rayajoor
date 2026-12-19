@@ -12,3 +12,4 @@ python-dotenv
 Pillow
 gunicorn
 openai
+packaging
